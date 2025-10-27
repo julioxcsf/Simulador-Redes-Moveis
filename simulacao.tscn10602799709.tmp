@@ -1,0 +1,178 @@
+[gd_scene load_steps=12 format=3 uid="uid://dk1kokkgxvswg"]
+
+[ext_resource type="Script" uid="uid://mrif5bn7tky5" path="res://simulacao_UI.gd" id="1_j78qc"]
+[ext_resource type="Shader" uid="uid://ccrup46fiyp13" path="res://heatmap.gdshader" id="2_4ucff"]
+[ext_resource type="ArrayMesh" uid="uid://brhs58tc6vbu6" path="res://CT.obj" id="2_jrsko"]
+[ext_resource type="Texture2D" uid="uid://cppd14yijpumv" path="res://cor-mapa-calor.tres" id="3_j78qc"]
+[ext_resource type="Script" uid="uid://cp5lu2mwy443j" path="res://camera_3d.gd" id="4_4ucff"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_jrsko"]
+sky_horizon_color = Color(0.662243, 0.671743, 0.686743, 1)
+ground_horizon_color = Color(0.662243, 0.671743, 0.686743, 1)
+
+[sub_resource type="Sky" id="Sky_4ucff"]
+sky_material = SubResource("ProceduralSkyMaterial_jrsko")
+
+[sub_resource type="Environment" id="Environment_j78qc"]
+background_mode = 2
+sky = SubResource("Sky_4ucff")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2x0ha"]
+render_priority = 0
+shader = ExtResource("2_4ucff")
+shader_parameter/tx_pos = Vector3(0, 0, 0)
+shader_parameter/color_ramp = ExtResource("3_j78qc")
+shader_parameter/potencia_tx_dbm = 20.0
+shader_parameter/frequencia_mhz = 2400.0
+shader_parameter/path_loss_exponent = 2.8
+shader_parameter/min_sinal_dbm = -100.0
+shader_parameter/max_sinal_dbm = -30.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4ucff"]
+albedo_color = Color(0.642327, 0.165842, 0.46792, 1)
+emission_enabled = true
+emission = Color(0.752661, 0.752661, 0, 1)
+emission_energy_multiplier = 7.6
+grow_amount = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_j78qc"]
+material = SubResource("StandardMaterial3D_4ucff")
+
+[node name="Node3D" type="Node3D" node_paths=PackedStringArray("mesh_instance", "transmissor")]
+script = ExtResource("1_j78qc")
+mesh_instance = NodePath("CT-model")
+transmissor = NodePath("TX")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, -0.114175, 0.48679, 0, 0.973579, 0.228351, -0.5, 0.197758, -0.843144, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_j78qc")
+
+[node name="CT-model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.73305, 0, -4.31145)
+material_override = SubResource("ShaderMaterial_2x0ha")
+mesh = ExtResource("2_jrsko")
+
+[node name="TX" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.632, 39.7178, -7.49242)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TX"]
+mesh = SubResource("SphereMesh_j78qc")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.2131, 94.5979, 147.577)
+current = true
+script = ExtResource("4_4ucff")
+speed = 50.0
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 706.0
+offset_bottom = 274.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 11.0
+offset_right = 1169.0
+offset_bottom = 659.0
+
+[node name="Label" type="Label" parent="Control/VBoxContainer"]
+layout_mode = 2
+text = "Controles da Simulação"
+
+[node name="Potencia" type="GridContainer" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/Potencia"]
+layout_mode = 2
+text = "Potência TX (dBm)"
+
+[node name="HSlider" type="HSlider" parent="Control/VBoxContainer/Potencia"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer/Potencia"]
+layout_mode = 2
+text = "20.0"
+
+[node name="Freq" type="GridContainer" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/Freq"]
+layout_mode = 2
+text = "Frequência  (MHz)"
+
+[node name="HSlider" type="HSlider" parent="Control/VBoxContainer/Freq"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer/Freq"]
+layout_mode = 2
+text = "2400"
+
+[node name="Expoent" type="GridContainer" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/Expoent"]
+layout_mode = 2
+text = "Path Loss Expoent"
+
+[node name="HSlider" type="HSlider" parent="Control/VBoxContainer/Expoent"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer/Expoent"]
+layout_mode = 2
+text = "2.8"
+
+[node name="Min_sinal" type="GridContainer" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/Min_sinal"]
+layout_mode = 2
+text = "Min Sinal (dB)"
+
+[node name="HSlider" type="HSlider" parent="Control/VBoxContainer/Min_sinal"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer/Min_sinal"]
+layout_mode = 2
+text = "-100"
+
+[node name="Max_sinal" type="GridContainer" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/Max_sinal"]
+layout_mode = 2
+text = "Max Sinal (dB)"
+
+[node name="HSlider" type="HSlider" parent="Control/VBoxContainer/Max_sinal"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer/Max_sinal"]
+layout_mode = 2
+text = "-30"
+
+[node name="HSeparator" type="HSeparator" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer"]
+layout_mode = 2
+text = "Legenda (dBm)"
+
+[node name="cor_calor" type="HBoxContainer" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/cor_calor"]
+layout_mode = 2
+text = "LabelMin"
+
+[node name="TextureRect" type="TextureRect" parent="Control/VBoxContainer/cor_calor"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer/cor_calor"]
+layout_mode = 2
+text = "LabelMin"
